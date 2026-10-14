@@ -1,0 +1,26 @@
+{
+  "name": "immersive-learning-backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Express + MongoDB backend for the Immersive Learning Companion",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test": "node --test test/tutor.test.js test/practice.test.js test/progress.test.js test/quizPerformance.test.js test/mastery.test.js test/questionCount.test.js test/companyJd.test.js test/weakAreas.test.js test/masteryService.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.5",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.0",
+    "mongoose": "^9.10.4",
+    "multer": "^2.0.0",
+    "pdf-parse": "^1.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

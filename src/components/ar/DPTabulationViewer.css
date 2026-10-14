@@ -1,0 +1,47 @@
+/* ==========================================================================
+   DPTabulationViewer — extras only.
+   The layout, panels, toolbar, tabs, editor and buttons reuse the shared
+   `grv-` classes from GenericRecursionViewer.css so both modules look the
+   same. Only DP-specific pieces are styled here (`dpt-`).
+   ========================================================================== */
+
+.dpt-cell-card,
+.dpt-final-card {
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dpt-cell-card .grv-explain {
+  margin: 0 0 6px;
+}
+
+.dpt-final-card {
+  background: linear-gradient(135deg, rgba(250, 204, 21, 0.14), rgba(15, 23, 42, 0.9));
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.dpt-final-card .grv-eyebrow {
+  color: #fde68a;
+}
+
+.dpt-final-value {
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  font-family: var(--font-mono, 'SFMono-Regular', Menlo, monospace);
+  word-break: break-word;
+}
+
+.grv-code-line {
+  margin-top: 6px;
+  font-family: var(--font-mono, 'SFMono-Regular', Menlo, monospace);
+  font-size: 12px;
+  color: #fde68a;
+  word-break: break-word;
+}
+
+.grv-kv dd.grv-code div + div {
+  margin-top: 2px;
+}

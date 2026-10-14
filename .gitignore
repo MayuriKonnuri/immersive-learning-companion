@@ -1,0 +1,22 @@
+# Dependencies
+node_modules
+
+# Environment files (backend/.env holds the MongoDB connection string and secrets)
+.env
+.env.local
+.env.*.local
+
+# Frontend build output
+dist
+
+# All environment variable files
+.env.*
+!.env.example
+
+# Test and log output
+coverage/
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

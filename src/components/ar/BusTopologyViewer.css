@@ -1,0 +1,487 @@
+/* ==========================================================================
+   BusTopologyViewer Component Stylesheet
+   Same dark immersive theme + magenta/marigold accents as HeartViewer.css
+   and OLAPViewer.css. This module renders a real Three.js 3D scene (a
+   cylindrical backbone with nodes distributed in 3D space around it) —
+   the wrapper/back-button/sidebar/toolbar chrome mirrors OLAPViewer.css
+   exactly so all three AR Lab modules feel like the same product; only
+   the canvas-mount rule below differs from the old SVG version, since
+   Three.js needs a plain sized container to attach its <canvas> to
+   rather than an <svg> element sized by CSS.
+   ========================================================================== */
+
+.bus-viewer-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 65% 55% at 15% 20%, rgba(217, 70, 239, 0.16) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 85% 75%, rgba(245, 158, 11, 0.14) 0%, transparent 60%),
+    radial-gradient(circle 800px at 50% 50%, rgba(162, 28, 175, 0.07) 0%, transparent 70%),
+    radial-gradient(circle at 50% 50%, #160c24 0%, #0c0814 100%);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bus-canvas-container {
+  width: 100%;
+  height: 100%;
+  outline: none;
+  cursor: grab;
+}
+
+.bus-canvas-container:active {
+  cursor: grabbing;
+}
+
+/* Floating Return Pill */
+.bus-back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(23, 15, 36, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fdf4ff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+.bus-back-btn:hover {
+  background: rgba(45, 25, 75, 0.9);
+  border-color: #f59e0b;
+  color: #fef08a;
+  transform: translateX(-2px);
+  box-shadow: 0 8px 24px rgba(245, 158, 11, 0.2);
+}
+
+/* ==========================================================================
+   Right-Side Topology Explorer Sidebar (mirrors .olap-sidebar exactly)
+   ========================================================================== */
+.bus-sidebar {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  width: 350px;
+  max-height: calc(100vh - 120px);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+  pointer-events: auto;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  background: rgba(23, 15, 36, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 12px 35px -5px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(217, 70, 239, 0.08),
+    0 0 20px -5px rgba(245, 158, 11, 0.06);
+}
+
+.bus-sidebar.collapsed {
+  width: 48px;
+}
+
+.bus-sidebar-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.bus-sidebar-toggle-btn {
+  background: none;
+  border: none;
+  color: #fdf4ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 0;
+}
+
+.bus-sidebar-count-badge {
+  font-size: 11px;
+  font-family: var(--font-mono, monospace);
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.06);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.bus-sidebar-content {
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bus-summary {
+  font-size: 12px;
+  line-height: 1.55;
+  color: #cbd5e1;
+  margin: 0;
+  padding: 0 2px;
+}
+
+/* Dynamic explanation card */
+.bus-detail-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(15, 23, 42, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px;
+  transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.bus-detail-card.active {
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.14), rgba(15, 23, 42, 0.9));
+  border-color: rgba(217, 70, 239, 0.4);
+  box-shadow: 0 0 20px -8px rgba(217, 70, 239, 0.35);
+}
+
+.bus-detail-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f59e0b;
+  margin-bottom: 8px;
+}
+
+.bus-detail-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 6px;
+  line-height: 1.3;
+}
+
+.bus-detail-body {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* ==========================================================================
+   Learn About / Select a Computer — pill sections
+   ========================================================================== */
+.bus-dimension-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.bus-dimension-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  padding: 0 2px;
+}
+
+.bus-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bus-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bus-pill-row.compact .bus-pill {
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+.bus-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+
+.bus-pill.active {
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.35) 0%, rgba(245, 158, 11, 0.28) 100%);
+  border-color: #d946ef;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(217, 70, 239, 0.4);
+}
+
+/* ==========================================================================
+   Bottom Controls Toolbar (mirrors .olap-toolbar-* exactly)
+   ========================================================================== */
+.bus-toolbar-container {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+  pointer-events: auto;
+  max-width: calc(100vw - 32px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bus-toolbar-panel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 16px;
+  background: rgba(23, 15, 36, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 12px 35px -5px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(217, 70, 239, 0.08),
+    0 0 20px -5px rgba(245, 158, 11, 0.06);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bus-toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fdf4ff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.bus-toolbar-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(245, 158, 11, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+}
+
+.bus-toolbar-btn.active {
+  background: linear-gradient(135deg, rgba(217, 70, 239, 0.24) 0%, rgba(245, 158, 11, 0.2) 100%);
+  border-color: #d946ef;
+  color: #f0abfc;
+  box-shadow: 0 0 16px rgba(217, 70, 239, 0.35);
+}
+
+.bus-toolbar-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.bus-toolbar-btn:disabled:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+  transform: none;
+  box-shadow: none;
+}
+
+.bus-toolbar-divider {
+  width: 1px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  margin: 0 2px;
+}
+
+/* Ask AI Tutor — identical quiet gradient treatment to the DSA modules'
+   button, so it reads as the same feature across the app. */
+.bus-ai-tutor-btn {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(217, 70, 239, 0.12) 100%);
+  border-color: rgba(217, 70, 239, 0.28);
+}
+
+.bus-ai-tutor-btn svg {
+  color: #f0abfc;
+}
+
+.bus-ai-tutor-btn:hover {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(217, 70, 239, 0.2) 100%);
+  border-color: rgba(217, 70, 239, 0.5);
+}
+
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+@media (max-width: 768px) {
+  .bus-canvas-container {
+    /* no padding: the renderer is sized to clientWidth/Height, which INCLUDE padding,
+       so padding here pushed the canvas 16px right / 20px down and clipped it */
+    padding: 0;
+  }
+
+  .bus-sidebar {
+    top: auto;
+    bottom: 80px;
+    right: 12px;
+    left: 12px;
+    width: auto;
+    max-height: 45vh;
+  }
+
+  .bus-sidebar.collapsed {
+    width: auto;
+    max-height: 48px;
+  }
+
+  .bus-toolbar-container {
+    bottom: 14px;
+  }
+
+  /* ---- Touch / phone layout (same pattern in every AR Lab viewer) ---------
+     The desktop toolbar is centred with left:50% + translateX(-50%), which
+     shrink-wraps it into a narrow tall column on a phone and covers the
+     Explorer and the scene. Pin it edge to edge and let the controls flow
+     into compact rows; it scrolls inside itself if a viewer has many
+     controls, so nothing is ever clipped or unreachable. The Explorer sheet
+     sits just above it. --bus-tb-h is that reserved toolbar height. */
+  :root {
+    --bus-tb-h: min(118px, 36vh);
+  }
+
+  .bus-toolbar-container {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    transform: none;
+    width: auto;
+    max-width: none;
+    max-height: var(--bus-tb-h);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    border-radius: 16px;
+  }
+
+  .bus-toolbar-panel {
+    width: 100%;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .bus-toolbar-panel .bus-toolbar-btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    justify-content: center;
+  }
+
+  .bus-toolbar-panel input,
+  .bus-toolbar-panel select {
+    min-height: 44px;
+  }
+
+  .bus-toolbar-divider {
+    display: none;
+  }
+
+  .bus-sidebar {
+    bottom: calc(var(--bus-tb-h) + 16px);
+    max-height: 26vh;
+    max-height: 26dvh;
+  }
+
+  .bus-back-btn {
+    top: 12px;
+    left: 12px;
+  }
+}
+
+/* === Stacked responsive layout (canvas / Explorer / controls) === */
+/* At tablet/phone widths the Explorer and the toolbar stop floating over the
+   canvas. The wrapper becomes a flex column: the 3D canvas takes ALL the space
+   left over, the Explorer sits directly above the controls (no reserved gap),
+   and the camera is framed to the canvas' real size. Desktop is unchanged. */
+@media (max-width: 768px) {
+  .bus-viewer-wrapper {
+    display: flex;
+    flex-direction: column;
+  }
+  .bus-canvas-container {
+    position: relative;
+    flex: 1 1 0;
+    height: auto;
+    min-height: 160px;
+    width: 100%;
+  }
+  .bus-sidebar,
+  .bus-sidebar.collapsed {
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    flex: 0 0 auto;
+    width: auto;
+    margin: 0 8px 6px;
+    max-height: min(34dvh, 290px);
+    transition: none;
+  }
+  .bus-sidebar.collapsed {
+    max-height: 52px;
+  }
+  .bus-sidebar-content {
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .bus-toolbar-container {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    transform: none;
+    flex: 0 0 auto;
+    width: auto;
+    max-width: none;
+    margin: 0 8px 8px;
+    max-height: min(32dvh, 190px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
