@@ -11,6 +11,7 @@ const TOKEN_KEY = 'ilc_token_v1'
 export const AUTH_EXPIRED_EVENT = 'ilc:auth-expired'
 
 const GENERIC_ERROR = 'Something went wrong. Please try again.'
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 export const getToken = () => {
   try {
@@ -52,7 +53,10 @@ async function send(method, path, body, signal) {
 
   let response
   try {
-    response = await fetch(path, { method, headers, body: payload, signal })
+    response = await fetch(
+  `${API_BASE_URL}${path}`,
+  { method, headers, body: payload, signal }
+)
   } catch (err) {
     if (err && err.name === 'AbortError') throw err // a deliberate cancel is not a failure
     if (import.meta.env.DEV) console.error(`[apiClient] ${method} ${path} — network error:`, err)
