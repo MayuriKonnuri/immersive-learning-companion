@@ -52,7 +52,10 @@ class GeminiService extends AIService {
       try {
         const r = await fetch(this.base + path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': this.key }, body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
         if (r.ok) return r;
-        last = Error(code(r.status));
+        
+        const details = await r.clone().text()
+        console.error('[Gemini API error]', r.status, details)
+        last = Error(code(r.status))
         if (![429, 500, 502, 503, 504].includes(r.status)) throw last;
       } catch (e) {
         if (['quota', 'model', 'key', 'bad'].includes(e.message)) throw e;
