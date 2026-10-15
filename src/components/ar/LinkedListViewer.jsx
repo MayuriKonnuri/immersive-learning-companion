@@ -307,10 +307,11 @@ function setGroupOpacity(group, opacity) {
  */
 function makeNodeFaceTexture(fieldName, contents, { accent = '#f5d0fe', contentColor = '#ffffff' } = {}) {
   const canvas = document.createElement('canvas')
+  const ctx = canvas.getContext('2d')
   const logicalW = 256
   const logicalH = 256
   setupSpriteCanvas(canvas, ctx, logicalW, logicalH)
-  const ctx = canvas.getContext('2d')
+  
 
   ctx.clearRect(0, 0, 256, 256)
 
